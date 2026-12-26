@@ -1,0 +1,116 @@
+# The gallery's robot, on a request to add a pack (.github/ISSUE_TEMPLATE/pack.yml): it checks the .zip with Ledge's own code, draws the
+# pack's previews with Ledge Desktop, then opens a pull request that adds the pack. The gallery's maintainer accepts the pack by merging
+# it (pack-merged.yml answers then), or declines it by closing it.
+# Nothing the sender wrote is run or put in a command line: it is read from the event's file and written into files.
+name: Pack request
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pack-request-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+env:
+  # The Ledge release whose checks and previews the robot uses. Raised by hand, after a release of Ledge that changes packs.
+  LEDGE_REF: v0.90.0
+
+jobs:
+  check:
+    if: github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'pack')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # GitHub's token is given only to the two steps that write on GitHub, never to the steps that open the sent .zip or draw it.
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+      WORK: ${{ runner.temp }}/work
+      PREVIEWS: ${{ runner.temp }}/previews
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: gallery
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kl-ledge/ledge
+          ref: ${{ env.LEDGE_REF }}
+          path: ledge
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Ledge
+        working-directory: ledge
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+
+      - name: Check the pack
+        working-directory: ledge/packages/ledge
+        run: ../../node_modules/.bin/tsx scripts/gallery-robot.ts request "$GITHUB_EVENT_PATH" "$WORK"
+
+      - name: Read the result
+        id: result
+        run: |
+          echo "ok=$(jq -r '.ok' "$WORK/result.json")" >> "$GITHUB_OUTPUT"
+          # The id passed Ledge's PACK_ID check (lower-case letters, digits and dashes): safe in a path and a branch name.
+          echo "id=$(jq -r '.id // ""' "$WORK/result.json" | grep -E '^[a-z0-9][a-z0-9-]{0,39}$' || true)" >> "$GITHUB_OUTPUT"
+
+      - name: Draw the previews
+        if: steps.result.outputs.ok == 'true' && steps.result.outputs.id != ''
+        working-directory: ledge
+        env:
+          LEDGE_PREVIEW_PACK: ${{ runner.temp }}/work/pack/${{ steps.result.outputs.id }}
+          LEDGE_PREVIEW_OUT: ${{ runner.temp }}/previews
+        run: |
+          pnpm --filter desktop exec playwright install --with-deps chromium
+          pnpm --filter desktop exec playwright test e2e/gallery-preview.spec.ts --workers=1
+
+      - name: Prepare the pack's addition
+        id: accept
+        if: steps.result.outputs.ok == 'true' && steps.result.outputs.id != ''
+        working-directory: ledge/packages/ledge
+        run: |
+          ../../node_modules/.bin/tsx scripts/gallery-robot.ts accept "$WORK" "$GITHUB_WORKSPACE/gallery" "$PREVIEWS" "$(date -u +%F)" > "$RUNNER_TEMP/accept.json" || true
+          echo "ok=$(jq -r '.ok' "$RUNNER_TEMP/accept.json")" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the pull request
+        id: pr
+        if: steps.accept.outputs.ok == 'true'
+        working-directory: gallery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          branch="pack/issue-$ISSUE"
+          node robot/answer.mjs pr "$WORK/result.json" "$RUNNER_TEMP/accept.json" > "$RUNNER_TEMP/pr.md"
+          head -n 1 "$RUNNER_TEMP/pr.md" > "$RUNNER_TEMP/title.txt"
+          tail -n +3 "$RUNNER_TEMP/pr.md" > "$RUNNER_TEMP/body.md"
+          git config user.name 'ledge-packs robot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add -A packs index.json
+          git commit -q -F "$RUNNER_TEMP/title.txt"
+          # The robot's own branch: a new .zip in the request replaces what it proposed before.
+          git push -q --force origin "$branch"
+          if url=$(gh pr view "$branch" --json url,state --jq 'select(.state == "OPEN") | .url' 2>/dev/null) && [ -n "$url" ]; then
+            gh pr edit "$branch" --title "$(cat "$RUNNER_TEMP/title.txt")" --body-file "$RUNNER_TEMP/body.md"
+          else
+            url=$(gh pr create --base main --head "$branch" --title "$(cat "$RUNNER_TEMP/title.txt")" --body-file "$RUNNER_TEMP/body.md")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Answer in the request
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+        run: |
+          node gallery/robot/answer.mjs comment "$WORK/result.json" "$RUNNER_TEMP/accept.json" "$PR_URL" > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"

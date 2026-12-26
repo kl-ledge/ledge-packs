@@ -1,0 +1,27 @@
+# Once the gallery's maintainer merges the robot's pull request for a pack, the robot says so in the request and closes it.
+# A pull request closed without merging is a refusal: the maintainer explains it in the request.
+name: Pack accepted
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    if: github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'pack/issue-')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Answer and close the request
+        run: |
+          issue="${HEAD_REF#pack/issue-}"
+          case "$issue" in ''|*[!0-9]*) echo "not a request: $HEAD_REF"; exit 0 ;; esac
+          node robot/answer.mjs merged > "$RUNNER_TEMP/merged.md"
+          gh issue comment "$issue" --body-file "$RUNNER_TEMP/merged.md"
+          gh issue close "$issue" --reason completed

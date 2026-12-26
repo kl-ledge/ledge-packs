@@ -1,0 +1,22 @@
+# The request Ledge opens to share a pack (« Partager dans la galerie… », docs/mockups/ledge-packs-share.md in kl-ledge/ledge).
+# Ledge fills the title and `pack` (its text, in the sharer's language); the sharer drops the .zip into `pack` and may write `about`.
+# The robot reads only the .zip dropped here, the account that sends the request, and `about`. Its heading is read by the robot
+# (ABOUT_HEADING in packages/ledge/src/gallery/robot.ts): change both together.
+name: Nouveau pack / New pack
+description: Partager un pack dans la galerie de Ledge / Share a pack in Ledge's gallery
+labels: [pack]
+body:
+  - type: textarea
+    id: pack
+    attributes:
+      label: Le pack / The pack
+      description: Déposez ici le .zip créé par Ledge. / Drop the .zip Ledge made here.
+    validations:
+      required: true
+  - type: input
+    id: about
+    attributes:
+      label: Une phrase sur votre pack (facultatif) / One sentence about your pack (optional)
+      description: 100 caractères au plus, affichée sur la page du pack. / 100 characters at most, shown on the pack's page.
+    validations:
+      required: false
