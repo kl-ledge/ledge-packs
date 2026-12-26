@@ -2,13 +2,17 @@
 
 The public gallery of packs for [Ledge](https://github.com/kl-ledge/ledge): mascots, Atelier scenery and colours made by the people who use it.
 
-## Packs to download
+## Get a pack
+
+In Ledge 0.90.0 or later, open Settings › Appearance and choose to discover packs: one click installs a pack from this gallery.
+
+You can also download a `.zip` and drop it in Settings › Appearance (Ledge 0.89.0 or later):
 
 - [Lapins & cochons d'Inde](https://github.com/kl-ledge/ledge-packs/releases/tag/lapins-cochons-dinde), by @Kruril: rabbits, guinea pigs and a meadow.
 
-Download the `.zip`, then drop it in Ledge under Settings › Appearance (Ledge 0.89.0 or later).
+## Share yours
 
-**Sending a pack is not open yet.** Browsing and sharing packs from Ledge are still being built, so please do not send one for now.
+In Ledge 0.90.0 or later, open a pack's ⋯ menu and choose to share it in the gallery. Ledge checks the pack, puts its `.zip` in your Downloads and opens a request here: drop the file in it and send. You need a GitHub account.
 
 ## What a pack is
 
