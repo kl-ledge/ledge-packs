@@ -29,9 +29,12 @@ jobs:
     # GitHub's token is given only to the two steps that write on GitHub, never to the steps that open the sent .zip or draw it.
     env:
       ISSUE: ${{ github.event.issue.number }}
-      WORK: ${{ runner.temp }}/work
-      PREVIEWS: ${{ runner.temp }}/previews
     steps:
+      # The runner's temporary folder is known only once the job runs (the `runner` context is not allowed in a job's env).
+      - name: Work folders
+        run: |
+          echo "WORK=$RUNNER_TEMP/work" >> "$GITHUB_ENV"
+          echo "PREVIEWS=$RUNNER_TEMP/previews" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           path: gallery
@@ -66,11 +69,10 @@ jobs:
         if: steps.result.outputs.ok == 'true' && steps.result.outputs.id != ''
         working-directory: ledge
         env:
-          LEDGE_PREVIEW_PACK: ${{ runner.temp }}/work/pack/${{ steps.result.outputs.id }}
-          LEDGE_PREVIEW_OUT: ${{ runner.temp }}/previews
+          ID: ${{ steps.result.outputs.id }}
         run: |
           pnpm --filter desktop exec playwright install --with-deps chromium
-          pnpm --filter desktop exec playwright test e2e/gallery-preview.spec.ts --workers=1
+          LEDGE_PREVIEW_PACK="$WORK/pack/$ID" LEDGE_PREVIEW_OUT="$PREVIEWS" pnpm --filter desktop exec playwright test e2e/gallery-preview.spec.ts --workers=1
 
       - name: Prepare the pack's addition
         id: accept
