@@ -9,6 +9,7 @@ In Ledge 0.90.0 or later, open Settings › Appearance and choose to discover pa
 You can also download a `.zip` and drop it in Settings › Appearance (Ledge 0.89.0 or later):
 
 - [Lapins & cochons d'Inde](https://github.com/kl-ledge/ledge-packs/releases/tag/lapins-cochons-dinde), by @Kruril: rabbits, guinea pigs and a meadow.
+- [Pandas roux](https://github.com/kl-ledge/ledge-packs/releases/tag/panda-roux), by @Lyssaen: red pandas, a bamboo clearing and a river.
 
 ## Share yours
 
