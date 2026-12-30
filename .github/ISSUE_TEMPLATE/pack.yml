@@ -1,5 +1,6 @@
 # The request Ledge opens to share a pack (« Partager dans la galerie… », docs/mockups/ledge-packs-share.md in kl-ledge/ledge).
-# Ledge fills the title and `pack` (its text, in the sharer's language); the sharer drops the .zip into `pack` and may write `about`.
+# Ledge fills the title and `pack` (its text, in the sharer's language); the sharer drops the .zip into `zip` and may write `about`.
+# `zip` is its own required field: a .zip dropped into the prefilled `pack` was missing from the sent request (#7, #8 and #10).
 # The robot reads only the .zip dropped here, the account that sends the request, and `about`. Its heading is read by the robot
 # (ABOUT_HEADING in packages/ledge/src/gallery/robot.ts): change both together.
 name: Nouveau pack / New pack
@@ -10,9 +11,17 @@ body:
     id: pack
     attributes:
       label: Le pack / The pack
-      description: Déposez ici le .zip créé par Ledge. / Drop the .zip Ledge made here.
+      description: Rempli par Ledge. / Filled in by Ledge.
     validations:
       required: true
+  - type: upload
+    id: zip
+    attributes:
+      label: Le fichier .zip / The .zip file
+      description: Déposez ici le .zip créé par Ledge, dans vos Téléchargements. / Drop the .zip Ledge made here, from your Downloads.
+    validations:
+      required: true
+      accept: ".zip"
   - type: input
     id: about
     attributes:
