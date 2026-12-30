@@ -2,6 +2,24 @@
   "gallery": 1,
   "packs": [
     {
+      "id": "champ-de-bataille",
+      "name": "Champ de bataille",
+      "author": "@charles331",
+      "themes": [
+        "dark"
+      ],
+      "images": 49,
+      "bytes": 4193977,
+      "version": 1,
+      "ledgePack": 1,
+      "zip": "packs/champ-de-bataille/champ-de-bataille-1.zip",
+      "sha256": "f0339ecd5fa5fc85d554312e0f653c4a7eeab47dc15af6b015dd88ee4993dd22",
+      "previews": {
+        "dark": "packs/champ-de-bataille/preview-dark.png"
+      },
+      "license": "CC-BY-4.0",
+      "added": "2026-12-27",
+      "issue": 7
       "id": "constellations",
       "name": "Constellations",
       "author": "@Kruril",
