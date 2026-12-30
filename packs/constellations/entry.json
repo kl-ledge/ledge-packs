@@ -1,0 +1,22 @@
+{
+  "id": "constellations",
+  "name": "Constellations",
+  "author": "@Kruril",
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "images": 55,
+  "bytes": 1660114,
+  "version": 1,
+  "ledgePack": 1,
+  "zip": "packs/constellations/constellations-1.zip",
+  "sha256": "a37f9d9a3c6d0ec609d1af5ca06d92f4a58972eba48cf55ebfed03c2da0b19f3",
+  "previews": {
+    "dark": "packs/constellations/preview-dark.png",
+    "light": "packs/constellations/preview-light.png"
+  },
+  "license": "CC-BY-4.0",
+  "added": "2026-12-30",
+  "issue": 10
+}

@@ -82,6 +82,17 @@ jobs:
           ../../node_modules/.bin/tsx scripts/gallery-robot.ts accept "$WORK" "$GITHUB_WORKSPACE/gallery" "$PREVIEWS" "$(date -u +%F)" > "$RUNNER_TEMP/accept.json" || true
           echo "ok=$(jq -r '.ok' "$RUNNER_TEMP/accept.json")" >> "$GITHUB_OUTPUT"
 
+      # Ledge's robot wrote the pack's line into index.json: it goes to the pack's own folder, and publish.yml writes the list once merged.
+      - name: Keep the change to the pack's folder
+        if: steps.accept.outputs.ok == 'true'
+        working-directory: gallery
+        env:
+          ID: ${{ steps.result.outputs.id }}
+        run: |
+          node robot/index.mjs entry "$ID"
+          git restore index.json
+          node robot/index.mjs check
+
       - name: Open or update the pull request
         id: pr
         if: steps.accept.outputs.ok == 'true'
@@ -97,7 +108,7 @@ jobs:
           git config user.name 'ledge-packs robot'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$branch"
-          git add -A packs index.json
+          git add -A packs
           git commit -q -F "$RUNNER_TEMP/title.txt"
           # The robot's own branch: a new .zip in the request replaces what it proposed before.
           git push -q --force origin "$branch"
