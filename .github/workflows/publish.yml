@@ -1,0 +1,40 @@
+# Writes index.json, the list Ledge reads, from packs/*/entry.json after each merge. It also puts back a list broken by hand.
+# When a pack is wrong it fails and leaves the list as it is.
+name: Publish the list
+
+on:
+  push:
+    branches: [main]
+    paths: ['packs/**', index.json, robot/index.mjs, .github/workflows/publish.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The branch as it is now, not the commit that started the run: another merge may have come in since.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Write the list
+        run: node robot/index.mjs build
+      - name: Send it
+        run: |
+          if git diff --quiet -- index.json; then echo "nothing to change"; exit 0; fi
+          git config user.name 'ledge-packs robot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m 'chore: the list of packs' -- index.json
+          for _ in 1 2 3; do
+            if git push -q origin HEAD:main; then exit 0; fi
+            git pull -q --rebase origin main
+          done
+          exit 1

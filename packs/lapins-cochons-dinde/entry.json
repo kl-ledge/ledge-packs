@@ -1,0 +1,22 @@
+{
+  "id": "lapins-cochons-dinde",
+  "name": "Lapins & cochons d'Inde",
+  "author": "@Kruril",
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "images": 45,
+  "bytes": 797327,
+  "version": 1,
+  "ledgePack": 1,
+  "zip": "packs/lapins-cochons-dinde/lapins-cochons-dinde-1.zip",
+  "sha256": "19466dc08d1ff4e00e8ebbea873dbd818995ff634b3c4d5b492b58d905565130",
+  "previews": {
+    "dark": "packs/lapins-cochons-dinde/preview-dark.png",
+    "light": "packs/lapins-cochons-dinde/preview-light.png"
+  },
+  "license": "CC-BY-4.0",
+  "added": "2026-12-26",
+  "issue": 2
+}

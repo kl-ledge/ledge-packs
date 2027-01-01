@@ -1,0 +1,22 @@
+{
+  "id": "panda-roux",
+  "name": "Pandas roux",
+  "author": "@Lyssaen",
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "images": 36,
+  "bytes": 829514,
+  "version": 1,
+  "ledgePack": 1,
+  "zip": "packs/panda-roux/panda-roux-1.zip",
+  "sha256": "d6c5b1b1cd93bba2fa46133f1f266a7c63dc25aa49d52f1eb367a548789b3f9e",
+  "previews": {
+    "dark": "packs/panda-roux/preview-dark.png",
+    "light": "packs/panda-roux/preview-light.png"
+  },
+  "license": "CC-BY-4.0",
+  "added": "2026-12-27",
+  "issue": 5
+}

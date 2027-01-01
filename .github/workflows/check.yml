@@ -1,0 +1,20 @@
+# Checks the packs of a pull request opened or changed by a person, a conflict solved by hand included. GitHub starts no workflow for
+# the robot's own pull requests: pack-request.yml runs the same check before it opens them.
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --test robot/*.test.mjs
+      - run: node robot/index.mjs check
